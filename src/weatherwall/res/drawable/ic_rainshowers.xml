@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- солнце + облако + капли (ливень, день) -->
+    <group android:scaleX="0.72" android:scaleY="0.72" android:translateX="-1.2" android:translateY="-1.6">
+        <path android:fillColor="@color/sun"
+            android:pathData="M12,12 m-4.4,0 a4.4,4.4 0 1,1 8.8,0 a4.4,4.4 0 1,1 -8.8,0" />
+        <path android:strokeColor="@color/sun" android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:pathData="M12,6 L12,3.8 M12,18 L12,20.2 M18,12 L20.2,12 M6,12 L3.8,12 M16.24,7.76 L17.8,6.2 M16.24,16.24 L17.8,17.8 M7.76,16.24 L6.2,17.8 M7.76,7.76 L6.2,6.2" />
+    </group>
+    <group android:scaleX="0.8" android:scaleY="0.8" android:translateX="4.2" android:translateY="2.4">
+        <path android:fillColor="@color/text_primary"
+            android:pathData="M19.35,10.04C18.67,6.59 15.64,4 12,4 9.11,4 6.6,5.64 5.35,8.04 2.34,8.36 0,10.91 0,14c0,3.31 2.69,6 6,6h13c2.76,0 5,-2.24 5,-5 0,-2.64 -2.05,-4.78 -4.65,-4.96z" />
+    </group>
+    <path android:strokeColor="@color/rain" android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:pathData="M9.4,15.8 L8,19.4 M13.7,15.8 L12.3,19.4" />
+</vector>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Базовые -->
+    <string name="app_name">Погодная станция</string>
+
+    <!-- Главный экран -->
+    <string name="sunrise_label">Восход</string>
+    <string name="sunset_label">Закат</string>
+    <string name="wind_label">Ветер</string>
+    <string name="humidity_label">Влажность</string>
+    <string name="pressure_label">Давление</string>
+    <string name="today">Сегодня</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="no_data">Нет данных</string>
+    <string name="choose_city_hint">Выберите город в настройках</string>
+    <string name="source_metno" translatable="false">MET Norway</string>
+    <string name="source_openmeteo" translatable="false">Open-Meteo (резерв)</string>
+    <string name="status_ok_fmt" formatted="false">Данные: %1$s · обновлено %2$s</string>
+    <string name="status_cache_fmt" formatted="false">Обновлено %1$s (кэш) — сеть недоступна</string>
+    <string name="status_fail_fmt" formatted="false">Нет связи. MET Norway: %1$s · Open-Meteo: %2$s</string>
+    <string name="stale_data">Не удалось обновить — показаны сохранённые данные</string>
+    <string name="pressure_mmhg_value" formatted="false">%1$s мм рт. ст.</string>
+    <string name="wind_value" formatted="false">%1$s м/с %2$s</string>
+    <string name="humidity_value" formatted="false">%1$s%%</string>
+    <string name="temp_hi_lo" formatted="false">%1$s° / %2$s°</string>
+
+    <!-- METAR ближайшего аэропорта -->
+    <string name="metar_title_fmt" formatted="false">METAR %1$s · %2$d км</string>
+    <string name="metar_no_data">METAR: нет данных</string>
+    <string name="metar_temp_label">Температура</string>
+    <string name="metar_cloud_label">Облачность</string>
+    <string name="metar_wind_label">Ветер</string>
+    <string name="metar_cloud_none">без облаков</string>
+    <string name="metar_gust_fmt" formatted="false">до %1$d</string>
+
+    <!-- Выбор места на карте -->
+    <string name="map_pick_btn">Указать на карте</string>
+    <string name="map_title">Точка на карте</string>
+    <string name="map_coords_fmt" formatted="false">%.5f, %.5f · зум %.1f</string>
+    <string name="map_save_btn">Сохранить координаты</string>
+    <string name="map_back_btn">Назад</string>
+    <string name="map_saved">Координаты сохранены</string>
+    <string name="map_hint">Перемещайте карту и щипком меняйте масштаб — маркер всегда в центре</string>
+
+    <!-- Склонение слова «час» в плитках почасового прогноза -->
+    <string name="hour_unit_one">час</string>
+    <string name="hour_unit_few">часа</string>
+    <string name="hour_unit_many">часов</string>
+    <string name="gps_loc" formatted="false">%1$s (GPS)</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_location_section">Место</string>
+    <string name="current_location_fmt" formatted="false">%1$s — %2$s, %3$s</string>
+    <string name="search_hint">Введите город, например: Казань</string>
+    <string name="search_btn">Найти</string>
+    <string name="use_gps_btn">Определить по GPS</string>
+    <string name="refresh_now_btn">Обновить погоду сейчас</string>
+    <string name="back_btn">На главный экран</string>
+    <string name="no_results">Ничего не найдено. Попробуйте изменить запрос.</string>
+    <string name="searching">Поиск…</string>
+    <string name="loc_selected" formatted="false">Выбрано: %1$s</string>
+    <string name="gps_started">Ищу спутники… подождите до минуты</string>
+    <string name="gps_ok">Координаты получены</string>
+    <string name="gps_fail">Не удалось получить координаты. Проверьте, включена ли геолокация в настройках планшета.</string>
+    <string name="gps_no_permission">Разрешение на геолокацию не выдано — откройте настройки Android и разрешите доступ.</string>
+    <string name="weather_refreshed">Погода обновлена</string>
+    <string name="weather_refresh_fail">Не удалось обновить погоду — проверьте интернет</string>
+
+    <!-- Разрешения -->
+    <string name="loc_permission_rationale">Приложению нужен доступ к геолокации, чтобы определить ваш город по GPS. Разрешите доступ в следующем окне.</string>
+
+    <!-- User-Agent для api.met.no. ВАЖНО: met.no возвращает 403, если в contact указан
+         домен example.com (считает его фейковым). Замените user@example.org на свою
+         реальную почту и пересоберите приложение. -->
+    <string name="met_user_agent" translatable="false">WeatherWall/1.0 (personal weather station app; contact: user@example.org)</string>
+</resources>

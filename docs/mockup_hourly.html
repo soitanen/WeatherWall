@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Макет: ЧЧ:ММ + почасовой прогноз</title>
+<style>
+  :root{
+    --bg:#0B0C10; --surface:#14161C; --hi:#1C1F27; --lo:#101217;
+    --primary:#E8EAED; --secondary:#9AA0A6; --tertiary:#5F6368; --accent:#8AB4F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#15171b;color:var(--primary);font-family:Arial,sans-serif;padding:24px}
+  h1{font-size:20px;margin:0 0 6px}
+  .lead{color:var(--secondary);font-size:14px;margin:0 0 18px}
+  .screen{
+    width:1000px;height:625px;background:var(--bg);border:1px solid #2a2d36;
+    border-radius:10px;padding:18px 26px 12px 20px;position:relative;overflow:hidden
+  }
+  .zone-top{height:52%;display:flex;flex-direction:column}
+  .zone-bottom{height:48%;display:flex;gap:18px;padding-top:10px}
+  .clock-row{flex:1;display:flex;align-items:center;gap:0;min-height:0}
+  .card-group{display:flex;gap:8px}
+  .card{
+    width:130px;height:286px;background:linear-gradient(var(--hi) 0 50%,var(--lo) 50% 100%);
+    border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center;
+    font-size:150px;font-weight:900;letter-spacing:-8px;line-height:1
+  }
+  .card:after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:var(--bg)}
+  .colon{width:56px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:52px}
+  .colon i{width:14px;height:14px;border-radius:50%;background:var(--secondary);display:block}
+  .forecast{
+    flex:1;display:flex;gap:6px;height:286px;padding-left:6px;align-items:stretch
+  }
+  .tile{
+    flex:1;background:var(--surface);border-radius:10px;display:flex;flex-direction:column;
+    align-items:center;justify-content:space-between;padding:10px 4px;min-width:0
+  }
+  .tile .digit{font-size:38px;font-weight:700;line-height:1;margin-top:6px}
+  .tile .unit{font-size:16px;color:var(--tertiary);margin-top:2px}
+  .tile .ico{
+    width:64px;height:64px;border-radius:50%;background:#2b3242;color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:30px
+  }
+  .tile .temp{font-size:40px;font-weight:300;line-height:1;margin-bottom:16px}
+  .date{text-align:center;color:var(--secondary);font-size:22px;padding-top:6px}
+  .col{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .panel{background:var(--surface);border-radius:8px;padding:12px}
+  .label{color:var(--tertiary);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .big{font-size:56px;font-weight:300;line-height:1}
+  .row{display:flex;gap:16px;color:var(--secondary);font-size:15px}
+  .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chip{background:var(--hi);border-radius:6px;padding:6px 8px;font-size:12px;color:var(--secondary)}
+  .notes{margin-top:18px;max-width:1000px;color:var(--secondary);font-size:13px;line-height:1.6}
+  .notes b{color:var(--primary)}
+</style>
+</head>
+<body>
+<h1>Текущий макет: нажали на секунды → ЧЧ:ММ + почасовой прогноз</h1>
+<p class="lead">Пропорции сохранены из FlipClockView: часы слева, 6 плиток справа на месте секунд.</p>
+
+<div class="screen">
+  <div class="zone-top">
+    <div class="clock-row">
+      <div class="card-group">
+        <div class="card">1</div><div class="card">3</div>
+      </div>
+      <div class="colon"><i></i><i></i></div>
+      <div class="card-group">
+        <div class="card">4</div><div class="card">2</div>
+      </div>
+      <div class="forecast">
+        <div class="tile"><div class="digit">15</div><div class="unit">часов</div><div class="ico">☁</div><div class="temp">−7°</div></div>
+        <div class="tile"><div class="digit">16</div><div class="unit">часов</div><div class="ico">☁</div><div class="temp">−8°</div></div>
+        <div class="tile"><div class="digit">17</div><div class="unit">часов</div><div class="ico">☾</div><div class="temp">−8°</div></div>
+        <div class="tile"><div class="digit">18</div><div class="unit">часов</div><div class="ico">☁</div><div class="temp">−9°</div></div>
+        <div class="tile"><div class="digit">19</div><div class="unit">часов</div><div class="ico">☁</div><div class="temp">−9°</div></div>
+        <div class="tile"><div class="digit">20</div><div class="unit">часов</div><div class="ico">☁</div><div class="temp">−9°</div></div>
+      </div>
+    </div>
+    <div class="date">Суббота, 5 декабря</div>
+  </div>
+
+  <div class="zone-bottom">
+    <div class="col">
+      <div class="panel">
+        <div class="row"><div class="big">−5°</div><div style="padding-top:18px">Переменная облачность</div></div>
+        <div class="row" style="margin-top:8px"><span>↘ ЮЗ 5 м/с</span><span>82%</span><span>744 мм</span></div>
+      </div>
+      <div class="panel" style="flex:1">
+        <div class="label">METAR UUEE · 27 км</div>
+        <div class="row" style="margin-top:6px"><span>−5°</span><span>FEW 335м, BKN 1158м</span><span>↘ ЮЗ 5 м/с</span></div>
+        <div class="mini"><span class="chip">Восход 08:32</span><span class="chip">Закат 16:03</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="label">Прогноз на 5 дней</div>
+        <div class="row" style="justify-content:space-between;margin-top:12px;font-size:14px">
+          <span>Сегодня<br>−3/−8°</span><span>Вс<br>−4/−9°</span><span>Пн<br>−5/−10°</span>
+          <span>Вт<br>−4/−8°</span><span>Ср<br>−2/−7°</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <b>Сейчас:</b> карточки ЧЧ:ММ занимают ≈32% ширины, 6 плиток прогноза — ≈60% и идут сразу после двоеточия;
+  цифра часа ≈38 px от высоты карточки, подпись «часов» ≈16 px, значок ≈64 px, температура ≈40 px.<br>
+  <b>Что можно поменять:</b> поставить плитки под часами на всю ширину, увеличить或减少 часы, увеличить плитки,
+  изменить количество плиток (6 → 4/8), убрать подпись «часов», сделать другую иерархию размеров.
+</div>
+</body>
+</html>
