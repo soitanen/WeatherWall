@@ -84,6 +84,9 @@
     <string name="update_no_apk">В последнем релизе нет APK</string>
     <string name="update_bad_apk">Скачанный файл не похож на APK</string>
     <string name="update_need_permission">Разрешите установку приложений из неизвестных источников в Android, затем нажмите кнопку снова</string>
+    <string name="update_saved_to_downloads">APK сохранён в «Загрузки»</string>
+    <string name="update_install_success">Обновление установлено</string>
+    <string name="update_install_fail_fmt" formatted="false">Ошибка установки: %1$s</string>
 
     <!-- Разрешения -->
     <string name="loc_permission_rationale">Приложению нужен доступ к геолокации, чтобы определить ваш город по GPS. Разрешите доступ в следующем окне.</string>

@@ -2,11 +2,18 @@ package com.weatherwall.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -23,7 +30,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +50,9 @@ public class SettingsActivity extends Activity {
     private static final long GPS_TIMEOUT_MS = 45000;
     private static final String RELEASES_API =
             "https://api.github.com/repos/soitanen/WeatherWall/releases/latest";
+    private static final String ACTION_INSTALL_RESULT =
+            "com.weatherwall.app.INSTALL_RESULT";
+    private static final String APK_NAME = "WeatherWall.apk";
 
     private EditText searchInput;
     private ListView resultsList;
@@ -51,6 +64,24 @@ public class SettingsActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private String userAgent;
+
+    private final BroadcastReceiver installResultReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS,
+                    PackageInstaller.STATUS_FAILURE);
+            String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            if (status == PackageInstaller.STATUS_SUCCESS) {
+                Toast.makeText(context, R.string.update_install_success,
+                        Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(context,
+                        getString(R.string.update_install_fail_fmt,
+                                msg == null ? String.valueOf(status) : msg),
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+    };
 
     private final AtomicBoolean gotFix = new AtomicBoolean(false);
     private LocationManager locationManager;
@@ -82,6 +113,7 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        registerReceiver(installResultReceiver, new IntentFilter(ACTION_INSTALL_RESULT));
 
         userAgent = getString(R.string.met_user_agent);
         searchInput = findViewById(R.id.searchInput);
@@ -254,11 +286,22 @@ public class SettingsActivity extends Activity {
                             R.string.update_bad_apk, Toast.LENGTH_LONG).show());
                     return;
                 }
-                File out = new File(getCacheDir(), ApkFileProvider.FILE_NAME);
-                FileOutputStream fos = new FileOutputStream(out);
-                fos.write(data);
-                fos.close();
-                runOnUiThread(this::installApk);
+                // Кладём файл в обычные «Загрузки», чтобы его было видно в проводнике
+                Uri apkUri = saveToDownloads(data);
+                if (apkUri != null) {
+                    runOnUiThread(() -> Toast.makeText(this,
+                            R.string.update_saved_to_downloads, Toast.LENGTH_SHORT).show());
+                }
+                if (apkUri == null) {
+                    File cache = new File(getCacheDir(), ApkFileProvider.FILE_NAME);
+                    FileOutputStream fos = new FileOutputStream(cache);
+                    fos.write(data);
+                    fos.close();
+                    apkUri = Uri.parse("content://" + ApkFileProvider.AUTHORITY
+                            + "/" + ApkFileProvider.FILE_NAME);
+                }
+                final Uri uri = apkUri;
+                runOnUiThread(() -> installApk(uri));
             } catch (Exception e) {
                 final String msg = e.getMessage() == null
                         ? e.getClass().getSimpleName() : e.getMessage();
@@ -269,7 +312,37 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void installApk() {
+    /** MediaStore.Downloads доступен с API 29 и не требует разрешений на файлы. */
+    private Uri saveToDownloads(byte[] data) {
+        try {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, APK_NAME);
+            values.put(MediaStore.Downloads.MIME_TYPE,
+                    "application/vnd.android.package-archive");
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
+            Uri uri = getContentResolver().insert(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) {
+                return null;
+            }
+            OutputStream out = getContentResolver().openOutputStream(uri);
+            if (out == null) {
+                return null;
+            }
+            out.write(data);
+            out.flush();
+            out.close();
+            values.clear();
+            values.put(MediaStore.Downloads.IS_PENDING, 0);
+            getContentResolver().update(uri, values, null, null);
+            return uri;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Современная установка через PackageInstaller — не нужен старый ACTION_INSTALL_PACKAGE. */
+    private void installApk(Uri apkUri) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 && !getPackageManager().canRequestPackageInstalls()) {
             Toast.makeText(this, R.string.update_need_permission, Toast.LENGTH_LONG).show();
@@ -281,15 +354,39 @@ public class SettingsActivity extends Activity {
             }
             return;
         }
-        Uri uri = Uri.parse("content://" + ApkFileProvider.AUTHORITY
-                + "/" + ApkFileProvider.FILE_NAME);
-        Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-        intent.setDataAndType(uri, "application/vnd.android.package-archive");
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            startActivity(intent);
+            PackageInstaller installer = getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+                    PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            int sessionId = installer.createSession(params);
+            PackageInstaller.Session session = installer.openSession(sessionId);
+
+            InputStream in = getContentResolver().openInputStream(apkUri);
+            if (in == null) {
+                session.abandon();
+                throw new java.io.IOException("Не удалось прочитать APK");
+            }
+            OutputStream out = session.openWrite(APK_NAME, 0, -1);
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            in.close();
+            out.flush();
+            session.fsync(out);
+            out.close();
+
+            Intent result = new Intent(ACTION_INSTALL_RESULT).setPackage(getPackageName());
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            PendingIntent pi = PendingIntent.getBroadcast(this, 0, result, flags);
+            session.commit(pi.getIntentSender());
         } catch (Exception e) {
-            Toast.makeText(this, getString(R.string.update_download_fail, e.getMessage()),
+            Toast.makeText(this, getString(R.string.update_download_fail,
+                    e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()),
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -439,6 +536,10 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        try {
+            unregisterReceiver(installResultReceiver);
+        } catch (Exception ignored) {
+        }
         stopGps();
         executor.shutdownNow();
     }
