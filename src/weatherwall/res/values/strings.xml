@@ -41,6 +41,9 @@
     <string name="map_back_btn">Назад</string>
     <string name="map_saved">Координаты сохранены</string>
     <string name="map_hint">Перемещайте карту и щипком меняйте масштаб — маркер всегда в центре</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
+    <!-- OSM требует валидный User-Agent с реальным контактом, иначе 403 -->
+    <string name="tile_user_agent" translatable="false">WeatherWall/1.8 (+https://github.com/soitanen/WeatherWall; contact: soitanen@users.noreply.github.com)</string>
 
     <!-- Склонение слова «час» в плитках почасового прогноза -->
     <string name="hour_unit_one">час</string>
@@ -73,5 +76,5 @@
     <!-- User-Agent для api.met.no. ВАЖНО: met.no возвращает 403, если в contact указан
          домен example.com (считает его фейковым). Замените user@example.org на свою
          реальную почту и пересоберите приложение. -->
-    <string name="met_user_agent" translatable="false">WeatherWall/1.0 (personal weather station app; contact: user@example.org)</string>
+    <string name="met_user_agent" translatable="false">WeatherWall/1.8 (+https://github.com/soitanen/WeatherWall; contact: soitanen@users.noreply.github.com)</string>
 </resources>

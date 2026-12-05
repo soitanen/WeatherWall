@@ -28,7 +28,7 @@ public class MapPickerActivity extends Activity {
         userAgent = getString(R.string.met_user_agent);
         mapView = findViewById(R.id.mapView);
         coordsText = findViewById(R.id.mapCoords);
-        mapView.setUserAgent(userAgent);
+        mapView.setUserAgent(getString(R.string.tile_user_agent));
         mapView.setOnCenterChangeListener((lat, lon, zoom) -> updateCoords(lat, lon, zoom));
 
         if (Prefs.hasLocation(this)) {

@@ -12,6 +12,8 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -28,8 +30,16 @@ public class OsmMapView extends View {
     private static final float MIN_ZOOM = 2f;
     private static final float MAX_ZOOM = 19f;
 
+    // 7 дней — минимальный срок кэша по правилам OSM; не бомбим сервер лишними потоками
+    private static final long CACHE_TTL_MS = 7L * 24 * 60 * 60 * 1000;
+    private static final String[] TILE_HOSTS = {
+            "https://tile.openstreetmap.org/%d/%d/%d.png",       // основной
+            "https://a.tile.openstreetmap.fr/hot/%d/%d/%d.png",  // резерв (HOT)
+            "https://a.basemaps.cartocdn.com/dark_all/%d/%d/%d.png" // тёмный стиль
+    };
+
     private static final LruCache<String, Bitmap> CACHE = new LruCache<>(160);
-    private static final ExecutorService LOADER = Executors.newFixedThreadPool(4);
+    private static final ExecutorService LOADER = Executors.newFixedThreadPool(2);
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -41,6 +51,7 @@ public class OsmMapView extends View {
     private float lastX, lastY;
     private int activePointerId = -1;
     private String userAgent;
+    private File tileDir;
 
     public OsmMapView(Context context) {
         super(context);
@@ -55,6 +66,10 @@ public class OsmMapView extends View {
     }
 
     private void init() {
+        tileDir = new File(getContext().getCacheDir(), "osm-tiles");
+        if (!tileDir.exists()) {
+            tileDir.mkdirs();
+        }
         markerPaint.setColor(0xFFFF5252);
         markerPaint.setStrokeWidth(3f);
         markerPaint.setStyle(Paint.Style.STROKE);
@@ -256,20 +271,86 @@ public class OsmMapView extends View {
             return;
         }
         pending.add(key);
-        final String ua = userAgent == null ? "WeatherWall/1.0" : userAgent;
+        final String ua = userAgent == null ? "WeatherWall/1.8" : userAgent;
         LOADER.execute(() -> {
-            Bitmap bmp = null;
             try {
-                byte[] data = HttpUtil.getBytes(
-                        "https://tile.openstreetmap.org/" + z + "/" + x + "/" + y + ".png", ua);
-                bmp = BitmapFactory.decodeByteArray(data, 0, data.length);
+                Bitmap bmp = loadFromDisk(z, x, y);
+                if (bmp == null) {
+                    byte[] data = null;
+                    for (String host : TILE_HOSTS) {
+                        try {
+                            data = HttpUtil.getBytes(
+                                    String.format(java.util.Locale.US, host, z, x, y), ua);
+                            break;
+                        } catch (Exception ignored) {
+                            // следующий источник
+                        }
+                    }
+                    if (data != null) {
+                        bmp = BitmapFactory.decodeByteArray(data, 0, data.length);
+                        if (bmp != null) {
+                            saveToDisk(z, x, y, data);
+                        }
+                    }
+                }
+                if (bmp != null) {
+                    CACHE.put(key, bmp);
+                }
             } catch (Exception ignored) {
+            } finally {
+                pending.remove(key);
+                postInvalidate();
             }
-            if (bmp != null) {
-                CACHE.put(key, bmp);
-            }
-            pending.remove(key);
-            postInvalidate();
         });
+    }
+
+    private Bitmap loadFromDisk(int z, int x, int y) {
+        File f = tileFile(z, x, y);
+        if (f.exists() && System.currentTimeMillis() - f.lastModified() < CACHE_TTL_MS) {
+            byte[] data = readFile(f);
+            if (data != null) {
+                return BitmapFactory.decodeByteArray(data, 0, data.length);
+            }
+        }
+        return null;
+    }
+
+    private void saveToDisk(int z, int x, int y, byte[] data) {
+        FileOutputStream out = null;
+        try {
+            out = new FileOutputStream(tileFile(z, x, y));
+            out.write(data);
+        } catch (Exception ignored) {
+        } finally {
+            if (out != null) {
+                try {
+                    out.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    private static byte[] readFile(File f) {
+        try {
+            byte[] data = new byte[(int) f.length()];
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            int n = 0;
+            while (n < data.length) {
+                int r = in.read(data, n, data.length - n);
+                if (r <= 0) {
+                    break;
+                }
+                n += r;
+            }
+            in.close();
+            return data;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private File tileFile(int z, int x, int y) {
+        return new File(tileDir, z + "_" + x + "_" + y + ".png");
     }
 }
