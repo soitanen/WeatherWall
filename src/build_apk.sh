@@ -64,13 +64,13 @@ PYEOF
 "$BT/zipalign" -f -p 4 "$BUILD/base.apk" "$BUILD/aligned.apk"
 
 echo "== 6/6 sign =="
-if [ ! -f "$PROJ/keystore.jks" ]; then
-  keytool -genkeypair -v \
-    -keystore "$PROJ/keystore.jks" -storepass weatherwall -keypass weatherwall \
-    -alias weatherwall -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=WeatherWall, OU=Home, O=Personal, C=RU" >/dev/null 2>&1
-  echo "keystore created"
+# Ключ подписи лежит ВНЕ репозитория: $HOME/.weatherwall/keystore.jks
+LOCAL_KEYSTORE="$HOME/.weatherwall/keystore.jks"
+if [ ! -f "$LOCAL_KEYSTORE" ]; then
+  echo "Нет ключа подписи: $LOCAL_KEYSTORE" >&2
+  exit 1
 fi
+cp "$LOCAL_KEYSTORE" "$PROJ/keystore.jks"
 "$BT/apksigner" sign --ks "$PROJ/keystore.jks" --ks-pass pass:weatherwall \
   --key-pass pass:weatherwall --ks-key-alias weatherwall \
   --out "$OUT/WeatherWall.apk" "$BUILD/aligned.apk"

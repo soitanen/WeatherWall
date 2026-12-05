@@ -120,8 +120,9 @@ src/com/weatherwall/app/
 - Android build-tools 35.0.0 (d8 8.4.x; в d8 8.2.2 из build-tools 34 есть баг с анонимными классами);
 - платформа android-33 (android.jar).
 
-Скрипт `build_apk.sh` создаёт keystore `keystore.jks` (пароль store/key: `weatherwall`,
-alias: `weatherwall`) и подписывает APK. Для обновлений подписывайте тем же ключом,
+Скрипт `build_apk.sh` берёт keystore из `~/.weatherwall/keystore.jks`
+(пароль store/key: `weatherwall`, alias: `weatherwall`) и подписывает APK.
+Ключ не лежит в репозитории. Для обновлений подписывайте тем же ключом,
 иначе Android потребует переустановку.
 
 Пример установки инструментов в `$TOOLS`:
@@ -138,8 +139,8 @@ curl -L -o plat33.zip "https://dl.google.com/android/repository/platform-33_r02.
 Затем: `JAVA_HOME=<jdk21> PATH=<jdk21>/bin:$PATH bash build_apk.sh` — на выходе `WeatherWall.apk`.
 
 Для сборки на Windows есть `build_apk.ps1` (в корне архива): он автоматически берёт
-build-tools 35 и platform 33 из папки `tools/`, собирает `WeatherWall_new.apk` тем же
-ключом из `keystore.jks` и копирует его рядом со скриптом.
+build-tools 35 и platform 33 из папки `tools/`, подписывает `WeatherWall_new.apk`
+ключом `%USERPROFILE%\.weatherwall\keystore.jks` и копирует APK рядом со скриптом.
 
 ## Известные ограничения
 

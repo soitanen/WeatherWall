@@ -5,7 +5,10 @@ $work = 'C:\Users\Public\wbuild'   # ASCII-путь: aapt2 не понимает
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 Copy-Item -Recurse (Join-Path $root 'src\weatherwall') (Join-Path $work 'proj')
-Copy-Item (Join-Path $root 'src\keystore.jks') (Join-Path $work 'proj\keystore.jks')
+# Ключ подписи хранится ВНЕ репозитория
+$localKeystore = Join-Path $env:USERPROFILE '.weatherwall\keystore.jks'
+if (-not (Test-Path $localKeystore)) { throw "Нет ключа подписи: $localKeystore" }
+Copy-Item $localKeystore (Join-Path $work 'proj\keystore.jks')
 Copy-Item -Recurse (Join-Path $root 'tools\bt35\android-15') (Join-Path $work 'bt')
 New-Item -ItemType Directory -Force -Path (Join-Path $work 'plat') | Out-Null
 Copy-Item (Join-Path $root 'tools\plat33\android-13\android.jar') (Join-Path $work 'plat\android.jar')
@@ -71,11 +74,6 @@ if ($LASTEXITCODE -ne 0) { throw 'zipalign failed' }
 
 Write-Host '== 6/6 sign =='
 $ks = Join-Path $proj 'keystore.jks'
-if (-not (Test-Path $ks)) {
-    & 'C:\Program Files\Java\jdk-25\bin\keytool.exe' -genkeypair -v -keystore $ks -storepass weatherwall -keypass weatherwall `
-      -alias weatherwall -keyalg RSA -keysize 2048 -validity 10000 `
-      -dname 'CN=WeatherWall, OU=Home, O=Personal, C=RU' | Out-Null
-}
 & "$bt\apksigner.bat" sign --ks $ks --ks-pass pass:weatherwall `
   --key-pass pass:weatherwall --ks-key-alias weatherwall `
   --out $outAscii (Join-Path $build 'aligned.apk')
