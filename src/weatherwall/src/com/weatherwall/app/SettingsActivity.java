@@ -1,9 +1,13 @@
 package com.weatherwall.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
@@ -18,8 +22,11 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -31,6 +38,8 @@ public class SettingsActivity extends Activity {
 
     private static final int REQ_LOCATION = 10;
     private static final long GPS_TIMEOUT_MS = 45000;
+    private static final String RELEASES_API =
+            "https://api.github.com/repos/soitanen/WeatherWall/releases/latest";
 
     private EditText searchInput;
     private ListView resultsList;
@@ -81,6 +90,7 @@ public class SettingsActivity extends Activity {
         Button btnSearch = findViewById(R.id.btnSearch);
         Button btnGps = findViewById(R.id.btnGps);
         Button btnMap = findViewById(R.id.btnMap);
+        Button btnCheckUpdate = findViewById(R.id.btnCheckUpdate);
         Button btnRefreshNow = findViewById(R.id.btnRefreshNow);
         Button btnBack = findViewById(R.id.btnBack);
 
@@ -113,6 +123,8 @@ public class SettingsActivity extends Activity {
 
         btnMap.setOnClickListener(v ->
                 startActivity(new Intent(this, MapPickerActivity.class)));
+
+        btnCheckUpdate.setOnClickListener(v -> checkUpdate());
 
         btnRefreshNow.setOnClickListener(v -> {
             Prefs.markForceRefresh(this);
@@ -176,6 +188,154 @@ public class SettingsActivity extends Activity {
                 adapter.notifyDataSetChanged();
             });
         });
+    }
+
+    // ===================== обновление из GitHub Releases =====================
+
+    private void checkUpdate() {
+        Toast.makeText(this, R.string.update_checking, Toast.LENGTH_SHORT).show();
+        executor.execute(() -> {
+            try {
+                String body = HttpUtil.get(RELEASES_API, userAgent);
+                org.json.JSONObject release = new org.json.JSONObject(body);
+                String latest = normalizeVersion(release.optString("tag_name", ""));
+                String current = currentVersion();
+                if (compareVersions(latest, current) <= 0) {
+                    runOnUiThread(() -> Toast.makeText(this,
+                            R.string.update_latest, Toast.LENGTH_SHORT).show());
+                    return;
+                }
+                String apkUrl = null;
+                org.json.JSONArray assets = release.optJSONArray("assets");
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        org.json.JSONObject a = assets.getJSONObject(i);
+                        String name = a.optString("name", "");
+                        if (name.toLowerCase(Locale.US).endsWith(".apk")) {
+                            apkUrl = a.optString("browser_download_url", null);
+                            break;
+                        }
+                    }
+                }
+                if (apkUrl == null) {
+                    runOnUiThread(() -> Toast.makeText(this,
+                            R.string.update_no_apk, Toast.LENGTH_LONG).show());
+                    return;
+                }
+                final String url = apkUrl, ver = latest;
+                runOnUiThread(() -> showUpdateDialog(ver, url));
+            } catch (Exception e) {
+                final String msg = e.getMessage() == null
+                        ? e.getClass().getSimpleName() : e.getMessage();
+                runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.update_download_fail, msg),
+                        Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void showUpdateDialog(String version, String url) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.update_dialog_title)
+                .setMessage(String.format(getString(R.string.update_dialog_msg_fmt), version))
+                .setPositiveButton(R.string.update_install, (d, w) -> downloadAndInstall(url))
+                .setNegativeButton(R.string.update_later, null)
+                .show();
+    }
+
+    private void downloadAndInstall(String url) {
+        Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show();
+        executor.execute(() -> {
+            try {
+                byte[] data = HttpUtil.getBytes(url, userAgent);
+                if (data.length < 4 || data[0] != 'P' || data[1] != 'K'
+                        || data.length > 50 * 1024 * 1024) {
+                    runOnUiThread(() -> Toast.makeText(this,
+                            R.string.update_bad_apk, Toast.LENGTH_LONG).show());
+                    return;
+                }
+                File out = new File(getCacheDir(), ApkFileProvider.FILE_NAME);
+                FileOutputStream fos = new FileOutputStream(out);
+                fos.write(data);
+                fos.close();
+                runOnUiThread(this::installApk);
+            } catch (Exception e) {
+                final String msg = e.getMessage() == null
+                        ? e.getClass().getSimpleName() : e.getMessage();
+                runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.update_download_fail, msg),
+                        Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void installApk() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.update_need_permission, Toast.LENGTH_LONG).show();
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            } catch (Exception ignored) {
+            }
+            return;
+        }
+        Uri uri = Uri.parse("content://" + ApkFileProvider.AUTHORITY
+                + "/" + ApkFileProvider.FILE_NAME);
+        Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+        intent.setDataAndType(uri, "application/vnd.android.package-archive");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, getString(R.string.update_download_fail, e.getMessage()),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private String currentVersion() {
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return v == null ? "0" : v;
+        } catch (Exception e) {
+            return "0";
+        }
+    }
+
+    /** "v1.8" -> "1.8". */
+    private static String normalizeVersion(String raw) {
+        if (raw == null) {
+            return "0";
+        }
+        String v = raw.trim();
+        if (v.startsWith("v") || v.startsWith("V")) {
+            v = v.substring(1);
+        }
+        v = v.replaceAll("[^0-9.]", "").replaceAll("\\.+", ".").replaceAll("\\.$", "");
+        return v.isEmpty() ? "0" : v;
+    }
+
+    /** Сравнение версий по числовым частям: 1.10 > 1.8. */
+    private static int compareVersions(String a, String b) {
+        String[] pa = a.split("\\."), pb = b.split("\\.");
+        int n = Math.max(pa.length, pb.length);
+        for (int i = 0; i < n; i++) {
+            int va = i < pa.length ? parsePart(pa[i]) : 0;
+            int vb = i < pb.length ? parsePart(pb[i]) : 0;
+            if (va != vb) {
+                return va < vb ? -1 : 1;
+            }
+        }
+        return 0;
+    }
+
+    private static int parsePart(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     // ===================== GPS =====================

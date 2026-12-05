@@ -101,11 +101,21 @@
         android:paddingTop="10dp">
 
         <Button
+            android:id="@+id/btnCheckUpdate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/update_check_btn"
+            android:textSize="14sp"
+            android:backgroundTint="@color/surface_hi"
+            android:textColor="@color/text_primary" />
+
+        <Button
             android:id="@+id/btnRefreshNow"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:text="@string/refresh_now_btn"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:backgroundTint="@color/surface_hi"
             android:textColor="@color/text_primary" />
 

@@ -70,6 +70,21 @@
     <string name="weather_refreshed">Погода обновлена</string>
     <string name="weather_refresh_fail">Не удалось обновить погоду — проверьте интернет</string>
 
+    <!-- Обновление приложения из GitHub Releases -->
+    <string name="update_check_btn">Проверить обновление</string>
+    <string name="update_checking">Проверяем обновление…</string>
+    <string name="update_latest">У вас актуальная версия</string>
+    <string name="update_available_fmt" formatted="false">Доступна версия %1$s (у вас %2$s)</string>
+    <string name="update_dialog_title">Обновление WeatherWall</string>
+    <string name="update_dialog_msg_fmt" formatted="false">Скачать и установить версию %1$s? Приложение перезапустится.</string>
+    <string name="update_install">Установить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_downloading">Скачивание APK…</string>
+    <string name="update_download_fail">Не удалось скачать обновление: %1$s</string>
+    <string name="update_no_apk">В последнем релизе нет APK</string>
+    <string name="update_bad_apk">Скачанный файл не похож на APK</string>
+    <string name="update_need_permission">Разрешите установку приложений из неизвестных источников в Android, затем нажмите кнопку снова</string>
+
     <!-- Разрешения -->
     <string name="loc_permission_rationale">Приложению нужен доступ к геолокации, чтобы определить ваш город по GPS. Разрешите доступ в следующем окне.</string>
 
