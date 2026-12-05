@@ -53,9 +53,9 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_weight="0.85"
                 android:orientation="vertical"
-                android:paddingEnd="18dp">
+                android:paddingEnd="10dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -85,6 +85,7 @@
                             android:textColor="@color/text_primary"
                             android:fontFamily="sans-serif-light"
                             android:includeFontPadding="false"
+                            android:translationY="-10dp"
                             android:text="--°" />
 
                         <TextView
@@ -131,35 +132,12 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <TextView
-                    android:id="@+id/statusText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_tertiary"
-                    android:maxLines="2"
-                    android:ellipsize="end"
-                    android:text="@string/choose_city_hint" />
-            </LinearLayout>
-
-            <!-- Восход/закат и прогноз (справа внизу) -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingStart="18dp">
-
-                <!-- Восход / Закат -->
+                <!-- Восход / Закат — под текущей погодой -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingTop="6dp">
 
                     <LinearLayout style="@style/MetricColumn">
                         <LinearLayout
@@ -199,6 +177,30 @@
                         <TextView android:id="@+id/sunsetText" style="@style/MetricValue" android:text="--:--" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/statusText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_tertiary"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:text="@string/choose_city_hint" />
+            </LinearLayout>
+
+            <!-- Восход/закат и прогноз (справа внизу) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.15"
+                android:orientation="vertical"
+                android:paddingStart="10dp">
 
                 <!-- METAR ближайшего аэропорта -->
                 <LinearLayout
@@ -278,6 +280,13 @@
                         android:ellipsize="end"
                         android:paddingTop="3dp" />
                 </LinearLayout>
+
+                <!-- График температуры по дням -->
+                <com.weatherwall.app.TempGraphView
+                    android:id="@+id/tempGraph"
+                    android:layout_width="match_parent"
+                    android:layout_height="86dp"
+                    android:layout_marginTop="8dp" />
 
                 <!-- Прогноз на 5 дней (карточки добавляются из кода) -->
                 <LinearLayout

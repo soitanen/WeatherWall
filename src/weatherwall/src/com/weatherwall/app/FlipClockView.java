@@ -289,46 +289,50 @@ public class FlipClockView extends View {
         }
     }
 
-    /** Плитки почасового прогноза на месте секунд. */
+    /** 12 часов в два ряда по 6 колонок на месте секунд. */
     private void drawHourly(Canvas canvas, float x, float y, float w, float h) {
-        int n = hourly == null ? 0 : Math.min(6, hourly.size());
+        int n = hourly == null ? 0 : Math.min(12, hourly.size());
         if (n <= 0) {
-            hourLabelPaint.setTextSize(h * 0.09f);
+            hourLabelPaint.setTextSize(h * 0.06f);
             canvas.drawText("нет прогноза", x + w / 2f, y + h / 2f, hourLabelPaint);
             return;
         }
-        float tileW = w / n;
-        float pad = dp(4);
-        hourLabelPaint.setTextSize(h * 0.13f);
-        hourUnitPaint.setTextSize(h * 0.055f);
-        hourTempPaint.setTextSize(h * 0.15f);
+        final int cols = 6;
+        float tileW = w / cols;
+        float tileH = h / 2f;
+        float pad = dp(3);
+        hourLabelPaint.setTextSize(tileH * 0.20f);
+        hourUnitPaint.setTextSize(tileH * 0.085f);
+        hourTempPaint.setTextSize(tileH * 0.23f);
 
         for (int i = 0; i < n; i++) {
             WeatherRepository.Hour hour = hourly.get(i);
-            float tx = x + i * tileW + pad;
+            int row = i / cols, col = i % cols;
+            float tx = x + col * tileW + pad;
+            float ty = y + row * tileH + pad;
             float tw = tileW - pad * 2f;
-            canvas.drawRoundRect(tx, y + pad, tx + tw, y + h - pad,
-                    dp(10), dp(10), tilePaint);
+            float th = tileH - pad * 2f;
+            canvas.drawRoundRect(tx, ty, tx + tw, ty + th, dp(7), dp(7), tilePaint);
 
             int hh = hour.hourOfDay;
             String digit = hh < 0 ? "--" : String.valueOf(hh);
-            float labelBase = y + pad + h * 0.12f;
+            float labelBase = ty + th * 0.22f;
             canvas.drawText(digit, tx + tw / 2f, labelBase, hourLabelPaint);
             canvas.drawText(hh < 0 ? "" : RuPlural.hour(getContext(), hh),
-                    tx + tw / 2f, labelBase + h * 0.07f, hourUnitPaint);
+                    tx + tw / 2f, labelBase + th * 0.10f, hourUnitPaint);
 
-            float iconSize = Math.min(tw * 0.8f, h * 0.26f);
+            float iconSize = Math.min(tw * 0.65f, th * 0.27f);
             Drawable icon = getResources().getDrawable(
                     SymbolMapper.iconFor(hour.symbol), getContext().getTheme());
             if (icon != null) {
                 int left = Math.round(tx + (tw - iconSize) / 2f);
-                int top = Math.round(y + h * 0.30f);
+                int top = Math.round(ty + th * 0.38f);
                 icon.setBounds(left, top, Math.round(left + iconSize), Math.round(top + iconSize));
                 icon.draw(canvas);
             }
 
             Paint.FontMetrics fm = hourTempPaint.getFontMetrics();
-            float tempBase = y + h - pad - h * 0.05f - (fm.ascent + fm.descent) / 2f;
+            float tempBase = ty + th - th * 0.04f - (fm.ascent + fm.descent) / 2f;
             String temp = Double.isNaN(hour.temp) ? "--°"
                     : String.format(java.util.Locale.getDefault(), "%d°", Math.round(hour.temp));
             canvas.drawText(temp, tx + tw / 2f, tempBase, hourTempPaint);
