@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.util.LruCache;
@@ -42,6 +43,7 @@ public class OsmMapView extends View {
     private static final ExecutorService LOADER = Executors.newFixedThreadPool(2);
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint placeholderPaint = new Paint();
     private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Set<String> pending = Collections.synchronizedSet(new HashSet<String>());
 
@@ -70,6 +72,7 @@ public class OsmMapView extends View {
         if (!tileDir.exists()) {
             tileDir.mkdirs();
         }
+        placeholderPaint.setColor(0xFF14161C);
         markerPaint.setColor(0xFFFF5252);
         markerPaint.setStrokeWidth(3f);
         markerPaint.setStyle(Paint.Style.STROKE);
@@ -156,7 +159,7 @@ public class OsmMapView extends View {
 
         int z = (int) Math.floor(zoom);
         double scale = Math.pow(2.0, zoom - z);
-        int tilePx = (int) Math.round(TILE * scale);
+        float tilePx = (float) (TILE * scale); // без округления — иначе между плитками щели
         double left = centerX - w / 2.0;
         double top = centerY - h / 2.0;
         int count = 1 << z;
@@ -172,15 +175,22 @@ public class OsmMapView extends View {
                 if (ty < 0 || ty >= count) {
                     continue;
                 }
-                Bitmap bmp = CACHE.get(key(z, x, ty));
-                if (bmp == null) {
-                    requestTile(z, x, ty);
-                    continue;
-                }
                 float dx = (float) (tx * tilePx - left);
                 float dy = (float) (ty * tilePx - top);
-                canvas.drawBitmap(bmp, null,
-                        new RectF(dx, dy, dx + tilePx, dy + tilePx), tilePaint);
+                RectF dst = new RectF(dx, dy, dx + tilePx, dy + tilePx);
+                Bitmap bmp = CACHE.get(key(z, x, ty));
+
+                if (bmp != null) {
+                    canvas.drawBitmap(bmp, null, dst, tilePaint);
+                    continue;
+                }
+
+                // Пока тайл нужного зума грузится, рисуем его часть из кэша меньшего зума —
+                // так при щипке не появляются чёрные квадраты.
+                if (!drawParentTile(canvas, z, x, ty, dst)) {
+                    canvas.drawRect(dst, placeholderPaint);
+                }
+                requestTile(z, x, ty);
             }
         }
 
@@ -191,6 +201,29 @@ public class OsmMapView extends View {
         canvas.drawLine(cx + 8f, cy, cx + 28f, cy, markerPaint);
         canvas.drawLine(cx, cy - 28f, cx, cy - 8f, markerPaint);
         canvas.drawLine(cx, cy + 8f, cx, cy + 28f, markerPaint);
+    }
+
+    /** Берём кэшированный «родительский» тайл и рисуем из него нужную четверть. */
+    private boolean drawParentTile(Canvas canvas, int z, int x, int y, RectF dst) {
+        for (int pz = z - 1; pz >= (int) MIN_ZOOM; pz--) {
+            int shift = z - pz;
+            int div = 1 << shift;
+            int px = x >> shift, py = y >> shift;
+            Bitmap parent = CACHE.get(key(pz, px, py));
+            if (parent == null) {
+                continue;
+            }
+            int sub = TILE / div;
+            if (sub <= 0) {
+                continue;
+            }
+            int sx = (x & (div - 1)) * sub;
+            int sy = (y & (div - 1)) * sub;
+            canvas.drawBitmap(parent,
+                    new Rect(sx, sy, sx + sub, sy + sub), dst, tilePaint);
+            return true;
+        }
+        return false;
     }
 
     @Override
