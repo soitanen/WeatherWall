@@ -387,9 +387,10 @@ public class SettingsActivity extends Activity {
             out.close();
 
             Intent result = new Intent(ACTION_INSTALL_RESULT).setPackage(getPackageName());
+            // PackageInstaller заполняет extras через fillIn — PendingIntent обязан быть mutable
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                flags |= PendingIntent.FLAG_IMMUTABLE;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                flags |= PendingIntent.FLAG_MUTABLE;
             }
             PendingIntent pi = PendingIntent.getBroadcast(this, 0, result, flags);
             session.commit(pi.getIntentSender());
