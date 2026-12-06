@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Точный макет экрана WeatherWall (по ADB-скриншоту)</title>
+<title>Точный макет WeatherWall 2.3</title>
 <style>
   :root{
     --bg:#0B0C10; --surface:#14161C; --hi:#1C1F27; --lo:#101217;
@@ -14,56 +14,47 @@
   .lead{color:var(--secondary);font-size:12px;margin:0 0 10px}
   .canvas{position:relative;width:960px;height:600px;background:var(--bg);overflow:hidden;border:1px solid #2a2d36}
   .abs{position:absolute}
-
-  /* часы: карточки 24..143 и 156..275, 339..458, 470..589 (половинные координаты) */
   .card{width:119px;height:271px;background:linear-gradient(var(--hi) 0 50%,var(--lo) 50% 100%);
         border-radius:5px;display:flex;align-items:center;justify-content:center;
         font:900 150px/1 'Arial Black',Arial,sans-serif;color:var(--primary);letter-spacing:-8px}
   .card:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--bg)}
   .colon{width:14px;height:14px;border-radius:50%;background:var(--secondary)}
   .date{left:300px;top:289px;width:360px;text-align:center;font-size:21px;color:var(--secondary)}
-
-  /* почасовые плитки: 6 штук по 44px, x=602..878 */
-  .tile{width:44px;height:271px;background:var(--surface);border-radius:4px;
-        display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0}
-  .tile .d{font-size:28px;font-weight:700;line-height:1}
-  .tile .u{font-size:11px;color:var(--tertiary)}
-  .tile .i{font-size:24px;color:var(--secondary)}
-  .tile .t{font-size:23px;font-weight:300;margin-bottom:8px}
-
-  /* восход/закат */
-  .sunlabel{font-size:12px;color:var(--tertiary)}
-  .sunval{font-size:19px;color:var(--primary)}
-
-  /* текущая погода */
+  .tile{width:44px;height:130px;background:var(--surface);border-radius:4px;
+        display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 0}
+  .tile .d{font-size:20px;font-weight:700;line-height:1}
+  .tile .u{font-size:9px;color:var(--tertiary)}
+  .tile .i{font-size:19px;color:var(--secondary);line-height:1}
+  .tile .t{font-size:18px;font-weight:300;margin-bottom:3px}
   .curico{font-size:88px;color:var(--secondary);line-height:1}
-  .curtemp{font-size:74px;font-weight:300;line-height:1}
+  .curtemp{font-size:74px;font-weight:300;line-height:1;transform:translateY(-7px)}
   .curdesc{font-size:15px;color:var(--secondary)}
   .metriclabel{font-size:12px;color:var(--tertiary)}
   .metricval{font-size:18px;color:var(--primary)}
   .status{font-size:10px;color:var(--tertiary)}
-
-  /* METAR и прогноз */
-  .metar{left:490px;top:365px;width:440px;height:72px;background:var(--surface);border-radius:5px;padding:7px 10px}
+  .sunlabel{font-size:12px;color:var(--tertiary)}
+  .sunval{font-size:19px;color:var(--primary)}
+  .metar{left:440px;top:365px;width:498px;height:72px;background:var(--surface);border-radius:5px;padding:7px 10px}
   .metartitle{font-size:13px;color:var(--accent)}
   .metargrid{display:flex;gap:24px;margin-top:4px;font-size:11px;color:var(--secondary)}
   .raw{font-size:9px;color:var(--tertiary);margin-top:4px}
-  .day{width:88px;height:143px;background:var(--surface);border-radius:5px;text-align:center;padding-top:7px}
+  .graph{left:440px;top:445px;width:498px;height:43px;border-bottom:1px solid #23262F}
+  .graph svg{width:100%;height:100%}
+  .day{width:99px;height:105px;background:var(--surface);border-radius:5px;text-align:center;padding-top:4px}
   .day .date2{font-size:10px;color:var(--tertiary)}
   .day .name{font-size:13px;font-weight:700;color:var(--secondary)}
-  .day .ico{font-size:28px;color:var(--secondary);margin:4px 0}
-  .day .hi{font-size:19px;color:var(--primary)}
-  .day .lo{font-size:13px;color:var(--secondary)}
+  .day .ico{font-size:22px;color:var(--secondary);margin:2px 0}
+  .day .hi{font-size:22px;color:var(--primary)}
+  .day .lo{font-size:17px;color:var(--secondary)}
   .notes{margin-top:10px;max-width:960px;color:var(--secondary);font-size:12px;line-height:1.6}
   .notes b{color:var(--primary)}
 </style>
 </head>
 <body>
-<h1>Точный макет: ЧЧ:ММ + почасовой прогноз</h1>
-<p class="lead">Масштаб 1:2 от ADB-скриншота 1920×1200 при плотности 240 (1280×800 dp).</p>
+<h1>Точный макет WeatherWall 2.3 (масштаб 1:2 от 1920×1200 @240dpi)</h1>
+<p class="lead">Левая колонка уже, правая расширена влево; восход/закат под погодой; 12 часов в два ряда; график температур.</p>
 
 <div class="canvas">
-  <!-- часы -->
   <div class="abs card" style="left:24px;top:14px">0</div>
   <div class="abs card" style="left:156px;top:14px">0</div>
   <div class="abs colon" style="left:299px;top:113px"></div>
@@ -71,53 +62,61 @@
   <div class="abs card" style="left:339px;top:14px">0</div>
   <div class="abs card" style="left:470px;top:14px">7</div>
 
-  <!-- почасовой прогноз -->
+  <!-- 12 часов: два ряда -->
   <div class="abs tile" style="left:602px;top:14px"><div class="d">0</div><div class="u">часов</div><div class="i">☾☁</div><div class="t">−8°</div></div>
   <div class="abs tile" style="left:649px;top:14px"><div class="d">1</div><div class="u">час</div><div class="i">☾☁</div><div class="t">−8°</div></div>
   <div class="abs tile" style="left:696px;top:14px"><div class="d">2</div><div class="u">часа</div><div class="i">☁</div><div class="t">−8°</div></div>
   <div class="abs tile" style="left:743px;top:14px"><div class="d">3</div><div class="u">часа</div><div class="i">☁</div><div class="t">−8°</div></div>
   <div class="abs tile" style="left:790px;top:14px"><div class="d">4</div><div class="u">часа</div><div class="i">☁</div><div class="t">−8°</div></div>
   <div class="abs tile" style="left:837px;top:14px"><div class="d">5</div><div class="u">часов</div><div class="i">☁</div><div class="t">−8°</div></div>
+  <div class="abs tile" style="left:602px;top:149px"><div class="d">6</div><div class="u">часов</div><div class="i">☁</div><div class="t">−8°</div></div>
+  <div class="abs tile" style="left:649px;top:149px"><div class="d">7</div><div class="u">часов</div><div class="i">☁</div><div class="t">−8°</div></div>
+  <div class="abs tile" style="left:696px;top:149px"><div class="d">8</div><div class="u">часов</div><div class="i">☁</div><div class="t">−8°</div></div>
+  <div class="abs tile" style="left:743px;top:149px"><div class="d">9</div><div class="u">часов</div><div class="i">☁</div><div class="t">−8°</div></div>
+  <div class="abs tile" style="left:790px;top:149px"><div class="d">10</div><div class="u">часов</div><div class="i">☁</div><div class="t">−8°</div></div>
+  <div class="abs tile" style="left:837px;top:149px"><div class="d">11</div><div class="u">часов</div><div class="i">☁</div><div class="t">−8°</div></div>
 
   <div class="abs date">Воскресенье, 6 декабря</div>
 
-  <!-- восход/закат -->
-  <div class="abs sunlabel" style="left:495px;top:322px">☀ Восход</div>
-  <div class="abs sunval" style="left:495px;top:340px">08:43</div>
-  <div class="abs sunlabel" style="left:715px;top:322px">☾ Закат</div>
-  <div class="abs sunval" style="left:715px;top:340px">15:58</div>
-
-  <!-- текущая погода -->
+  <!-- левая колонка: погода + восход/закат -->
   <div class="abs curico" style="left:24px;top:335px">☁</div>
   <div class="abs curtemp" style="left:110px;top:335px">−8°</div>
   <div class="abs curdesc" style="left:110px;top:412px">Переменная облачность</div>
   <div class="abs metriclabel" style="left:24px;top:440px">Ветер</div>
   <div class="abs metricval" style="left:24px;top:457px">↘ ЮЗ 3 м/с</div>
-  <div class="abs metriclabel" style="left:245px;top:440px">Влажность</div>
-  <div class="abs metricval" style="left:245px;top:457px">89%</div>
+  <div class="abs metriclabel" style="left:220px;top:440px">Влажность</div>
+  <div class="abs metricval" style="left:220px;top:457px">89%</div>
   <div class="abs metriclabel" style="left:24px;top:490px">Давление</div>
   <div class="abs metricval" style="left:24px;top:507px">779 мм рт. ст.</div>
+  <div class="abs sunlabel" style="left:24px;top:540px">☀ Восход</div>
+  <div class="abs sunval" style="left:24px;top:556px">08:43</div>
+  <div class="abs sunlabel" style="left:220px;top:540px">☾ Закат</div>
+  <div class="abs sunval" style="left:220px;top:556px">15:58</div>
   <div class="abs status" style="left:24px;top:580px">Данные: MET Norway · обновлено 00:12</div>
 
-  <!-- METAR -->
+  <!-- правая колонка, расширена влево -->
   <div class="abs metar">
     <div class="metartitle">METAR UUEE · 15 км</div>
     <div class="metargrid"><span>Температура<br>−5°</span><span>Облачность<br>OVC 213м</span><span>Ветер<br>↗ ЮЗ 5 м/с</span></div>
     <div class="raw">METAR UUEE 052100Z 22005MPS 5000 BR OVC007 M05/M06 Q1035 R24L/550336 R24C/550336 NOSIG</div>
   </div>
-
-  <!-- прогноз на 5 дней -->
-  <div class="abs day" style="left:490px;top:445px"><div class="date2">6.12</div><div class="name">Сегодня</div><div class="ico">☁</div><div class="hi">−3°</div><div class="lo">−8°</div></div>
-  <div class="abs day" style="left:586px;top:445px"><div class="date2">7.12</div><div class="name">Завтра</div><div class="ico">☁</div><div class="hi">0°</div><div class="lo">−2°</div></div>
-  <div class="abs day" style="left:682px;top:445px"><div class="date2">8.12</div><div class="name">Вт</div><div class="ico">☁</div><div class="hi">−1°</div><div class="lo">−2°</div></div>
-  <div class="abs day" style="left:778px;top:445px"><div class="date2">9.12</div><div class="name">Ср</div><div class="ico">☁</div><div class="hi">−2°</div><div class="lo">−4°</div></div>
-  <div class="abs day" style="left:874px;top:445px"><div class="date2">10.12</div><div class="name">Чт</div><div class="ico">❄</div><div class="hi">−4°</div><div class="lo">−6°</div></div>
+  <div class="abs graph">
+    <svg viewBox="0 0 498 43" preserveAspectRatio="none">
+      <polyline points="20,10 145,18 270,25 395,31 478,38" fill="none" stroke="#8AB4F8" stroke-width="2"/>
+      <polyline points="20,24 145,29 270,33 395,37 478,41" fill="none" stroke="#5F6368" stroke-width="2"/>
+      <g fill="#8AB4F8"><circle cx="20" cy="10" r="3"/><circle cx="145" cy="18" r="3"/><circle cx="270" cy="25" r="3"/><circle cx="395" cy="31" r="3"/><circle cx="478" cy="38" r="3"/></g>
+    </svg>
+  </div>
+  <div class="abs day" style="left:440px;top:495px"><div class="date2">6.12</div><div class="name">Сегодня</div><div class="ico">☁</div><div class="hi">−3°</div><div class="lo">−8°</div></div>
+  <div class="abs day" style="left:540px;top:495px"><div class="date2">7.12</div><div class="name">Завтра</div><div class="ico">☁</div><div class="hi">0°</div><div class="lo">−2°</div></div>
+  <div class="abs day" style="left:640px;top:495px"><div class="date2">8.12</div><div class="name">Вт</div><div class="ico">☁</div><div class="hi">−1°</div><div class="lo">−2°</div></div>
+  <div class="abs day" style="left:740px;top:495px"><div class="date2">9.12</div><div class="name">Ср</div><div class="ico">☁</div><div class="hi">−2°</div><div class="lo">−4°</div></div>
+  <div class="abs day" style="left:840px;top:495px"><div class="date2">10.12</div><div class="name">Чт</div><div class="ico">❄</div><div class="hi">−4°</div><div class="lo">−6°</div></div>
 </div>
 
 <div class="notes">
-  <b>Реальные размеры:</b> карточка часов ≈159×361 dp; 6 плиток по ≈59 dp; дата под часами;
-  восход/закат отдельной строкой; слева внизу погода, справа внизу METAR и 5 дней.<br>
-  <b>Исходный скриншот:</b> <a href="screen.png">docs/screen.png</a> (1920×1200).
+  <b>Версия 2.3:</b> температура поднята, восход/закат под погодой, правая колонка расширена,
+  дни крупнее, добавлен график, почасовой прогноз на 12 часов в два ряда.
 </div>
 </body>
 </html>
