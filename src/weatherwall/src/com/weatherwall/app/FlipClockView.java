@@ -101,7 +101,7 @@ public class FlipClockView extends View {
         tilePaint.setColor(getColor(R.color.surface));
         hourLabelPaint.setColor(getColor(R.color.text_secondary));
         hourLabelPaint.setTextAlign(Paint.Align.CENTER);
-        hourLabelPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        hourLabelPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         hourUnitPaint.setColor(getColor(R.color.text_tertiary));
         hourUnitPaint.setTextAlign(Paint.Align.CENTER);
         hourTempPaint.setColor(getColor(R.color.text_primary));
@@ -301,9 +301,9 @@ public class FlipClockView extends View {
         float tileW = w / cols;
         float tileH = h / 2f;
         float pad = dp(3);
-        hourLabelPaint.setTextSize(tileH * 0.20f);
-        hourUnitPaint.setTextSize(tileH * 0.085f);
-        hourTempPaint.setTextSize(tileH * 0.23f);
+        hourLabelPaint.setTextSize(tileH * 0.15f);
+        hourUnitPaint.setTextSize(tileH * 0.07f);
+        hourTempPaint.setTextSize(tileH * 0.19f);
 
         for (int i = 0; i < n; i++) {
             WeatherRepository.Hour hour = hourly.get(i);
@@ -321,18 +321,18 @@ public class FlipClockView extends View {
             canvas.drawText(hh < 0 ? "" : RuPlural.hour(getContext(), hh),
                     tx + tw / 2f, labelBase + th * 0.10f, hourUnitPaint);
 
-            float iconSize = Math.min(tw * 0.65f, th * 0.27f);
+            float iconSize = Math.min(tw * 0.60f, th * 0.24f);
             Drawable icon = getResources().getDrawable(
                     SymbolMapper.iconFor(hour.symbol), getContext().getTheme());
             if (icon != null) {
                 int left = Math.round(tx + (tw - iconSize) / 2f);
-                int top = Math.round(ty + th * 0.38f);
+                int top = Math.round(ty + th * 0.46f);
                 icon.setBounds(left, top, Math.round(left + iconSize), Math.round(top + iconSize));
                 icon.draw(canvas);
             }
 
             Paint.FontMetrics fm = hourTempPaint.getFontMetrics();
-            float tempBase = ty + th - th * 0.04f - (fm.ascent + fm.descent) / 2f;
+            float tempBase = ty + th - th * 0.10f - (fm.ascent + fm.descent) / 2f;
             String temp = Double.isNaN(hour.temp) ? "--°"
                     : String.format(java.util.Locale.getDefault(), "%d°", Math.round(hour.temp));
             canvas.drawText(temp, tx + tw / 2f, tempBase, hourTempPaint);

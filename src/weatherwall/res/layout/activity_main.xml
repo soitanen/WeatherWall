@@ -281,13 +281,6 @@
                         android:paddingTop="3dp" />
                 </LinearLayout>
 
-                <!-- График температуры по дням -->
-                <com.weatherwall.app.TempGraphView
-                    android:id="@+id/tempGraph"
-                    android:layout_width="match_parent"
-                    android:layout_height="86dp"
-                    android:layout_marginTop="8dp" />
-
                 <!-- Прогноз на 5 дней (карточки добавляются из кода) -->
                 <LinearLayout
                     android:id="@+id/forecastRow"

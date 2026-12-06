@@ -49,7 +49,6 @@ public class MainActivity extends Activity {
     private ImageView currentIcon;
     private LinearLayout forecastRow;
     private LinearLayout hourlyRow;
-    private TempGraphView tempGraph;
 
     private final TextView[] hourDigit = new TextView[6];
     private final TextView[] hourUnitText = new TextView[6];
@@ -200,7 +199,6 @@ public class MainActivity extends Activity {
         currentIcon = findViewById(R.id.currentIcon);
         forecastRow = findViewById(R.id.forecastRow);
         hourlyRow = findViewById(R.id.hourlyRow);
-        tempGraph = findViewById(R.id.tempGraph);
 
         buildForecastCards();
         buildHourlyCards();
@@ -421,9 +419,6 @@ public class MainActivity extends Activity {
         WeatherRepository.Current c = forecast.current;
         flipClock.setHourly(forecast.hours);
         updateHourlyCards();
-        if (tempGraph != null) {
-            tempGraph.setDays(forecast.days);
-        }
 
         if (!Double.isNaN(c.temp)) {
             tempText.setText(String.format(Locale.getDefault(), "%d°", Math.round(c.temp)));
