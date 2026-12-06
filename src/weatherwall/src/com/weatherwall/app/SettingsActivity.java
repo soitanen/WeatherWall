@@ -13,6 +13,8 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.util.Log;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.location.LocationListener;
@@ -46,6 +48,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class SettingsActivity extends Activity {
 
+    private static final String TAG = "WeatherWallUpdate";
     private static final int REQ_LOCATION = 10;
     private static final long GPS_TIMEOUT_MS = 45000;
     private static final String RELEASES_API =
@@ -71,6 +74,9 @@ public class SettingsActivity extends Activity {
             int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS,
                     PackageInstaller.STATUS_FAILURE);
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            Bundle extras = intent.getExtras();
+            Log.e(TAG, "install result status=" + status + " msg=" + msg
+                    + " extras=" + extras);
             if (status == PackageInstaller.STATUS_SUCCESS) {
                 Toast.makeText(context, R.string.update_install_success,
                         Toast.LENGTH_LONG).show();
@@ -369,9 +375,12 @@ public class SettingsActivity extends Activity {
             OutputStream out = session.openWrite(APK_NAME, 0, -1);
             byte[] buf = new byte[16384];
             int n;
+            long copied = 0;
             while ((n = in.read(buf)) > 0) {
                 out.write(buf, 0, n);
+                copied += n;
             }
+            Log.d(TAG, "staged " + copied + " bytes from " + apkUri);
             in.close();
             out.flush();
             session.fsync(out);
