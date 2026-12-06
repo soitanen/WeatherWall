@@ -77,6 +77,20 @@ public class SettingsActivity extends Activity {
             Bundle extras = intent.getExtras();
             Log.e(TAG, "install result status=" + status + " msg=" + msg
                     + " extras=" + extras);
+
+            // Android может потребовать подтверждения установки (неизвестный источник).
+            // В этом случае в extras приходит Intent CONFIRM_INSTALL — его надо запустить.
+            Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirm != null) {
+                try {
+                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(confirm);
+                    return;
+                } catch (Exception e) {
+                    Log.e(TAG, "cannot start confirm intent", e);
+                }
+            }
+
             if (status == PackageInstaller.STATUS_SUCCESS) {
                 Toast.makeText(context, R.string.update_install_success,
                         Toast.LENGTH_LONG).show();
